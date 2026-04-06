@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ekö — Coming Soon</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; font-family: 'Outfit', sans-serif; background: #0a0a0f; color: #f2eef8; overflow: hidden; -webkit-font-smoothing: antialiased; }
+
+  canvas { position: fixed; inset: 0; }
+
+  .content {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    z-index: 2;
+  }
+
+  .slogan {
+    margin-top: clamp(6rem, 18vh, 12rem);
+    text-align: center;
+    line-height: 1.7;
+    font-size: clamp(0.85rem, 2.2vw, 1.15rem);
+    font-weight: 300;
+    opacity: 0;
+    padding: 0 1.5rem;
+    animation: softIn 2.5s ease 3s forwards;
+  }
+  .slogan .dim { color: rgba(255,255,255,0.3); }
+  .slogan .lit { color: rgba(255,255,255,0.65); }
+
+  .coming {
+    margin-top: clamp(1rem, 3vh, 2rem);
+    display: flex; align-items: center; gap: 8px;
+    opacity: 0;
+    animation: softIn 2s ease 4s forwards;
+  }
+  .dot {
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: rgba(160,200,190,0.6);
+    animation: pulse 3s ease-in-out infinite;
+  }
+  @keyframes pulse { 50% { opacity: 0.2; } }
+  .coming span {
+    font-size: 0.55rem;
+    font-weight: 400;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.2);
+  }
+
+  @media (max-height: 600px) {
+    .slogan { margin-top: 5rem; font-size: 0.85rem; }
+    .coming { margin-top: 0.8rem; }
+  }
+  @media (max-width: 400px) {
+    .slogan { font-size: 0.85rem; line-height: 1.6; }
+  }
+
+  .vig {
+    position: fixed; inset: 0; pointer-events: none; z-index: 1;
+    background: radial-gradient(ellipse at center, transparent 25%, rgba(10,10,15,0.88) 100%);
+  }
+
+  @keyframes softIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+<div class="vig"></div>
+
+<div class="content">
+  <div class="slogan">
+    <span class="dim">We can't predict the future.</span><br>
+    <span class="lit">But we can simulate it.</span>
+  </div>
+  <div class="coming"><span class="dot"></span><span>Coming Soon</span></div>
+</div>
+
+<script>
+const c = document.getElementById('canvas');
+const ctx = c.getContext('2d');
+let W, H, t = 0;
+const rings = [];
+let lastRing = 0;
+
+function resize() { W = c.width = window.innerWidth; H = c.height = window.innerHeight; }
+resize();
+window.addEventListener('resize', resize);
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  t += 0.016;
+
+  const cx = W / 2;
+  const cy = H * 0.38;
+  const baseR = W < 500 ? Math.min(W, H) * 0.15 : Math.min(W, H) * 0.12;
+  const breathe = Math.sin(t * 0.6) * 5;
+  const r = baseR + breathe;
+
+  // ===========================
+  // AMBIENT COLOR BLEED — large, vivid
+  // ===========================
+
+  // Teal bleed (top-left bias)
+  const gTeal = ctx.createRadialGradient(cx - r * 1.5, cy - r * 0.8, 0, cx - r * 0.5, cy, r * 4.5);
+  gTeal.addColorStop(0, 'rgba(90,190,170,0.14)');
+  gTeal.addColorStop(0.4, 'rgba(100,180,175,0.06)');
+  gTeal.addColorStop(1, 'transparent');
+  ctx.fillStyle = gTeal;
+  ctx.fillRect(0, 0, W, H);
+
+  // Warm rose bleed (right bias)
+  const gRose = ctx.createRadialGradient(cx + r * 2, cy + r * 0.5, 0, cx + r * 1, cy, r * 4);
+  gRose.addColorStop(0, 'rgba(210,140,150,0.10)');
+  gRose.addColorStop(0.4, 'rgba(200,150,140,0.04)');
+  gRose.addColorStop(1, 'transparent');
+  ctx.fillStyle = gRose;
+  ctx.fillRect(0, 0, W, H);
+
+  // Lavender bleed (bottom)
+  const gLav = ctx.createRadialGradient(cx, cy + r * 2.5, 0, cx, cy + r * 1.5, r * 4);
+  gLav.addColorStop(0, 'rgba(170,155,210,0.08)');
+  gLav.addColorStop(0.5, 'rgba(160,150,200,0.03)');
+  gLav.addColorStop(1, 'transparent');
+  ctx.fillStyle = gLav;
+  ctx.fillRect(0, 0, W, H);
+
+  // ===========================
+  // ORB GLOW — close-range halo
+  // ===========================
+  const gHalo = ctx.createRadialGradient(cx, cy, r * 0.3, cx, cy, r * 2.8);
+  gHalo.addColorStop(0, 'rgba(130,200,185,0.12)');
+  gHalo.addColorStop(0.3, 'rgba(170,160,200,0.07)');
+  gHalo.addColorStop(0.6, 'rgba(200,150,150,0.03)');
+  gHalo.addColorStop(1, 'transparent');
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 2.8, 0, Math.PI * 2);
+  ctx.fillStyle = gHalo;
+  ctx.fill();
+
+  // ===========================
+  // CONCENTRIC RINGS
+  // ===========================
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 1.4, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+  ctx.lineWidth = 0.8;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 1.18, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+  ctx.lineWidth = 0.5;
+  ctx.stroke();
+
+  // ===========================
+  // THE ORB — translucent glass
+  // ===========================
+
+  // Outer soft edge
+  const gOrbOuter = ctx.createRadialGradient(cx, cy, r * 0.7, cx, cy, r);
+  gOrbOuter.addColorStop(0, 'transparent');
+  gOrbOuter.addColorStop(0.7, 'rgba(130,200,185,0.04)');
+  gOrbOuter.addColorStop(1, 'rgba(255,255,255,0.025)');
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fillStyle = gOrbOuter;
+  ctx.fill();
+
+  // Border
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // Inner glass fill
+  const gInner = ctx.createRadialGradient(cx - r * 0.2, cy - r * 0.25, 0, cx, cy, r * 0.85);
+  gInner.addColorStop(0, 'rgba(255,255,255,0.065)');
+  gInner.addColorStop(0.4, 'rgba(130,200,185,0.05)');
+  gInner.addColorStop(1, 'rgba(170,155,210,0.025)');
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 0.85, 0, Math.PI * 2);
+  ctx.fillStyle = gInner;
+  ctx.fill();
+
+  // Top highlight
+  const gHigh = ctx.createRadialGradient(cx - r * 0.15, cy - r * 0.35, 0, cx - r * 0.15, cy - r * 0.35, r * 0.5);
+  gHigh.addColorStop(0, 'rgba(255,255,255,0.08)');
+  gHigh.addColorStop(1, 'transparent');
+  ctx.beginPath();
+  ctx.arc(cx - r * 0.15, cy - r * 0.35, r * 0.5, 0, Math.PI * 2);
+  ctx.fillStyle = gHigh;
+  ctx.fill();
+
+  // ===========================
+  // SOUND WAVE BARS
+  // ===========================
+  const barCount = 7;
+  const barMaxH = r * 0.45;
+  const barW = r * 0.055;
+  const gap = r * 0.095;
+  const totalW = barCount * barW + (barCount - 1) * gap;
+  const startX = cx - totalW / 2;
+
+  for (let i = 0; i < barCount; i++) {
+    const phase = t * 1.5 + i * 0.6;
+    const h = barMaxH * (0.3 + 0.7 * Math.abs(Math.sin(phase)) * (0.4 + 0.6 * Math.sin(t * 0.4 + i * 0.3)));
+    const bx = startX + i * (barW + gap);
+    const by = cy - h / 2;
+
+    ctx.beginPath();
+    ctx.roundRect(bx, by, barW, h, barW / 2);
+    ctx.fillStyle = `rgba(255,255,255,${0.25 + 0.15 * Math.sin(phase)})`;
+    ctx.fill();
+  }
+
+  // ===========================
+  // SONAR PULSE RINGS
+  // ===========================
+  if (t - lastRing > 3) {
+    rings.push({ born: t });
+    lastRing = t;
+  }
+
+  for (let i = rings.length - 1; i >= 0; i--) {
+    const age = t - rings[i].born;
+    const maxAge = 7;
+    if (age > maxAge) { rings.splice(i, 1); continue; }
+
+    const progress = age / maxAge;
+    const eased = 1 - Math.pow(1 - progress, 2);
+    const radius = r * 1.5 + eased * Math.min(W, H) * 0.55;
+    const alpha = (1 - progress) * 0.10;
+
+    // Color-tinted rings — alternate between teal and lavender
+    const isEven = i % 2 === 0;
+    const ringColor = isEven ? `rgba(130,200,185,${alpha})` : `rgba(180,160,210,${alpha})`;
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.strokeStyle = ringColor;
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+  }
+
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>
